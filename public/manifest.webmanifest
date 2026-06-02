@@ -1,0 +1,15 @@
+{
+  "name": "TSA Sales",
+  "short_name": "TSA Sales",
+  "description": "Lapor penjualan tahu & pantau progres tim — Tahu Sumedang Afyran.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7EF",
+  "theme_color": "#C8362A",
+  "lang": "id",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
