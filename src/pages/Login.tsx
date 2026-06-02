@@ -58,7 +58,7 @@ export function Login() {
       <div className="bg-brand-primary px-6 pb-8 pt-12 text-white">
         <Logo size="lg" light />
         <h1 className="mt-5 text-2xl font-extrabold leading-tight">Lapor penjualan tahu,<br />pantau progres tim.</h1>
-        <p className="mt-1 text-sm text-white/70">Tahu Susu Antanapi</p>
+        <p className="mt-1 text-sm text-white/70">Tahu Susu Antapani</p>
       </div>
 
       <div className="mx-auto -mt-5 w-full max-w-md flex-1 px-5">
