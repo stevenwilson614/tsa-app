@@ -1,7 +1,9 @@
 // Minimal app-shell service worker. Network-first for navigations (fresh data),
 // cache-first for static assets.
 const CACHE = 'tsa-sales-v1'
-const SHELL = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest']
+// Resolve paths relative to where the SW is served (/ in dev, /tsa-app/ on Pages).
+const BASE = self.location.pathname.replace(/sw\.js$/, '')
+const SHELL = [BASE, BASE + 'index.html', BASE + 'icon.svg', BASE + 'manifest.webmanifest']
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -21,7 +23,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return
 
   if (request.mode === 'navigate') {
-    e.respondWith(fetch(request).catch(() => caches.match('/index.html').then((r) => r ?? fetch(request))))
+    e.respondWith(fetch(request).catch(() => caches.match(BASE + 'index.html').then((r) => r ?? fetch(request))))
     return
   }
   e.respondWith(

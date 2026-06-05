@@ -39,7 +39,7 @@ function Routed() {
 
   return (
     <DataProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           {profile.role === 'owner' ? (
             <Route element={<OwnerLayout />}>
