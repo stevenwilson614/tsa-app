@@ -35,7 +35,7 @@ export function ReportPage() {
   const [done, setDone] = useState(false)
 
   if (!outlet) {
-    return <EmptyState icon="store" title="Outlet belum diatur" hint="Hubungi pemilik untuk menautkan akunmu ke sebuah outlet." />
+    return <EmptyState icon="store" title="Outlet belum diatur" hint="Hubungi Afyran untuk menautkan akunmu ke sebuah outlet." />
   }
 
   const sisaNum = Number(sisa) || 0

@@ -10,10 +10,11 @@ interface OutletLite {
 }
 
 export function Login() {
-  const { loginOutlet, loginOwner } = useAuth()
+  const { loginOutlet, loginCode, loginOwner } = useAuth()
   const [mode, setMode] = useState<'worker' | 'owner'>('worker')
   const [outlets, setOutlets] = useState<OutletLite[]>([])
   const [outlet, setOutlet] = useState<OutletLite | null>(null)
+  const [codeLogin, setCodeLogin] = useState(false)
   const [pin, setPin] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -32,6 +33,7 @@ export function Login() {
     setError('')
     try {
       if (mode === 'owner') await loginOwner(fullPin)
+      else if (codeLogin) await loginCode(fullPin)
       else if (outlet) await loginOutlet(outlet.slug, fullPin)
     } catch (e) {
       setError((e as Error).message)
@@ -49,8 +51,14 @@ export function Login() {
     if (next.length === 4) submit(next)
   }
 
-  const showPad = mode === 'owner' || outlet
-  const title = mode === 'owner' ? 'Masuk sebagai Pemilik' : outlet ? outlet.name : 'Pilih outlet kamu'
+  const showPad = mode === 'owner' || codeLogin || !!outlet
+  const title = mode === 'owner'
+    ? 'Masuk sebagai Pemilik'
+    : codeLogin
+      ? 'Masuk dengan kode'
+      : outlet
+        ? outlet.name
+        : 'Pilih outlet kamu'
 
   return (
     <div className="flex min-h-[100svh] flex-col bg-brand-bg">
@@ -70,7 +78,7 @@ export function Login() {
             {(['worker', 'owner'] as const).map((m) => (
               <button
                 key={m}
-                onClick={() => { setMode(m); setOutlet(null); setPin(''); setError('') }}
+                onClick={() => { setMode(m); setOutlet(null); setCodeLogin(false); setPin(''); setError('') }}
                 className={`rounded-lg py-2 text-sm font-bold transition ${
                   mode === m ? 'bg-brand-surface text-brand-primary shadow-card' : 'text-brand-muted'
                 }`}
@@ -83,7 +91,7 @@ export function Login() {
           <p className="mb-3 text-center text-sm font-semibold text-brand-ink">{title}</p>
 
           {/* Worker outlet picker */}
-          {mode === 'worker' && !outlet && (
+          {mode === 'worker' && !outlet && !codeLogin && (
             <div className="grid gap-2">
               {outlets.length === 0 && <p className="py-6 text-center text-sm text-brand-muted">Memuat outlet…</p>}
               {outlets.map((o) => (
@@ -96,15 +104,21 @@ export function Login() {
                   <Icon name="chevronRight" size={18} className="text-brand-muted" />
                 </button>
               ))}
+              <button
+                onClick={() => { setCodeLogin(true); setPin(''); setError('') }}
+                className="mt-1 flex items-center justify-center gap-2 rounded-xl border border-dashed border-brand-border px-4 py-3 text-sm font-semibold text-brand-muted transition hover:border-brand-primary hover:text-brand-primary"
+              >
+                <Icon name="users" size={16} /> Punya kode pribadi? Masuk di sini
+              </button>
             </div>
           )}
 
           {/* PIN pad */}
           {showPad && (
             <div>
-              {mode === 'worker' && outlet && (
-                <button onClick={() => { setOutlet(null); setPin('') }} className="mb-3 text-sm font-semibold text-brand-primary">
-                  ← Ganti outlet
+              {mode === 'worker' && (outlet || codeLogin) && (
+                <button onClick={() => { setOutlet(null); setCodeLogin(false); setPin('') }} className="mb-3 text-sm font-semibold text-brand-primary">
+                  ← {codeLogin ? 'Kembali' : 'Ganti outlet'}
                 </button>
               )}
               <div className="mb-4 flex justify-center gap-3">
@@ -123,7 +137,7 @@ export function Login() {
                   <Icon name="x" size={20} />
                 </PadKey>
               </div>
-              <p className="mt-4 text-center text-xs text-brand-muted">Masukkan 4 digit PIN</p>
+              <p className="mt-4 text-center text-xs text-brand-muted">{codeLogin ? 'Masukkan kode kamu' : 'Masukkan 4 digit PIN'}</p>
             </div>
           )}
         </div>

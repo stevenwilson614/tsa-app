@@ -26,7 +26,7 @@ export function LivePage() {
         <div className="rounded-2xl border border-brand-accent/30 bg-brand-accent-tint p-4">
           <div className="mb-1 flex items-center gap-2 text-brand-accent">
             <Icon name="announce" size={16} />
-            <span className="text-xs font-bold uppercase tracking-wide">Pengumuman</span>
+            <span className="text-xs font-bold uppercase tracking-wide">Pengumuman dari Afyran</span>
           </div>
           <p className="font-bold text-brand-ink">{ann.title}</p>
           <p className="mt-0.5 text-sm text-brand-ink/80">{ann.body}</p>

@@ -19,7 +19,7 @@ export function TeamPage() {
   const from = addDays(today, -6)
 
   if (loading) return <Spinner />
-  if (teams.length === 0) return <EmptyState icon="trophy" title="Belum ada tim" hint="Pemilik belum membagi tim." />
+  if (teams.length === 0) return <EmptyState icon="trophy" title="Belum ada tim" hint="Afyran belum membagi tim." />
 
   const value = (outletId: string) => (range === 'today' ? soldOn(reports, outletId, today) : soldInRange(reports, outletId, from, today))
 

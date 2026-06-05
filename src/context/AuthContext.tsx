@@ -9,6 +9,8 @@ interface AuthState {
   loading: boolean
   /** Worker login: outlet slug + PIN. */
   loginOutlet: (slug: string, pin: string) => Promise<void>
+  /** Worker login: personal code only (owner-provisioned workers). */
+  loginCode: (code: string) => Promise<void>
   /** Owner login: PIN only (fixed owner@tsa.local). */
   loginOwner: (pin: string) => Promise<void>
   logout: () => Promise<void>
@@ -18,6 +20,7 @@ const Ctx = createContext<AuthState | undefined>(undefined)
 
 const OWNER_EMAIL = 'owner@tsa.local'
 const emailForOutlet = (slug: string) => `${slug}@tsa.local`
+const emailForCode = (code: string) => `w${code}@tsa.local`
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -53,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     loading,
     loginOutlet: (slug, pin) => signIn(emailForOutlet(slug), pin),
+    loginCode: (code) => signIn(emailForCode(code), code),
     loginOwner: (pin) => signIn(OWNER_EMAIL, pin),
     logout: async () => {
       await supabase.auth.signOut()

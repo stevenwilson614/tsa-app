@@ -39,7 +39,7 @@ export function LearnPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-extrabold text-brand-ink">Belajar</h1>
-        <p className="mt-0.5 text-sm text-brand-muted">Materi & video dari pemilik</p>
+        <p className="mt-0.5 text-sm text-brand-muted">Materi & video dari Afyran</p>
       </div>
 
       {required.length > 0 && (
@@ -53,7 +53,7 @@ export function LearnPage() {
       )}
 
       {lmsItems.length === 0 ? (
-        <EmptyState icon="learn" title="Belum ada materi" hint="Materi belajar dari pemilik akan muncul di sini." />
+        <EmptyState icon="learn" title="Belum ada materi" hint="Materi belajar dari Afyran akan muncul di sini." />
       ) : (
         <div className="space-y-2">
           {lmsItems.map((item) => {
