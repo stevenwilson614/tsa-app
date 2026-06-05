@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { Logo, TofuMark } from '../components/Logo'
+import { BrandBadge, BrandMark } from '../components/Logo'
 import { Icon } from '../components/Icon'
 
 interface OutletLite {
@@ -55,10 +55,12 @@ export function Login() {
   return (
     <div className="flex min-h-[100svh] flex-col bg-brand-bg">
       {/* Brand banner */}
-      <div className="bg-brand-primary px-6 pb-8 pt-12 text-white">
-        <Logo size="lg" light />
+      <div className="bg-brand-primary px-6 pb-9 pt-12 text-center text-white">
+        <span className="mx-auto grid h-28 w-28 place-items-center rounded-full bg-white shadow-card">
+          <BrandBadge size={104} />
+        </span>
         <h1 className="mt-5 text-2xl font-extrabold leading-tight">Lapor penjualan tahu,<br />pantau progres tim.</h1>
-        <p className="mt-1 text-sm text-white/70">Tahu Susu Antapani</p>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Hangat · Lembut · Enak</p>
       </div>
 
       <div className="mx-auto -mt-5 w-full max-w-md flex-1 px-5">
@@ -127,7 +129,7 @@ export function Login() {
         </div>
 
         <div className="mt-6 flex items-center justify-center gap-2 pb-8 text-xs text-brand-muted">
-          <TofuMark size={16} /> TSA Sales · MVP
+          <BrandMark size={16} /> TSA Sales · MVP
         </div>
       </div>
     </div>

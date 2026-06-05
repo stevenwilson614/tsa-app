@@ -5,9 +5,9 @@ export default {
     extend: {
       colors: {
         brand: {
-          primary: '#C8362A',
-          'primary-dark': '#A82A20',
-          'primary-tint': '#FBEAE7',
+          primary: '#E23B2E',
+          'primary-dark': '#C12C20',
+          'primary-tint': '#FDEAE7',
           accent: '#E8A317',
           'accent-tint': '#FDF2DC',
           ink: '#241B16',
@@ -19,7 +19,7 @@ export default {
           'success-tint': '#E7F3EC',
         },
         team: {
-          merah: '#C8362A',
+          merah: '#E23B2E',
           biru: '#2D6CDF',
           hijau: '#3F9D5A',
           kuning: '#E8A317',
