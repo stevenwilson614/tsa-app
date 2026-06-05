@@ -6,6 +6,7 @@ type IconName =
   | 'settings' | 'logout' | 'plus' | 'check' | 'chevronRight' | 'chevronDown'
   | 'upload' | 'video' | 'doc' | 'trophy' | 'fire' | 'clock' | 'store' | 'box'
   | 'x' | 'play' | 'download' | 'users' | 'arrowUp' | 'arrowDown'
+  | 'edit' | 'trash' | 'key' | 'power' | 'calendar'
 
 const PATHS: Record<IconName, string> = {
   report: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4',
@@ -35,6 +36,11 @@ const PATHS: Record<IconName, string> = {
   play: 'M5 3l14 9-14 9z',
   arrowUp: 'M12 19V5M5 12l7-7 7 7',
   arrowDown: 'M12 5v14M19 12l-7 7-7-7',
+  edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
+  trash: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6',
+  key: 'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 0-7.78 7.78 5.5 5.5 0 0 0 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3',
+  power: 'M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10',
+  calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
 }
 
 interface IconProps extends SVGProps<SVGSVGElement> {

@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useData } from '../../context/DataContext'
 import { soldInRange, soldOn } from '../../lib/selectors'
-import { num, todayJakarta } from '../../lib/format'
+import { num, shortDate, todayJakarta } from '../../lib/format'
 import { Icon } from '../../components/Icon'
 import { Badge, EmptyState, ProgressBar, Spinner } from '../../components/ui'
 
@@ -13,13 +14,17 @@ function addDays(iso: string, delta: number): string {
 
 export function TeamPage() {
   const { profile } = useAuth()
-  const { teams, outlets, reports, loading } = useData()
+  const { teams, outlets, reports, competitions, timMode, loading } = useData()
   const [range, setRange] = useState<'today' | 'week'>('today')
   const today = todayJakarta()
   const from = addDays(today, -6)
 
   if (loading) return <Spinner />
+  // Owner can switch the team/lomba feature off entirely for workers.
+  if (!timMode) return <Navigate to="/lapor" replace />
   if (teams.length === 0) return <EmptyState icon="trophy" title="Belum ada tim" hint="Afyran belum membagi tim." />
+
+  const activeLomba = competitions.filter((c) => c.active && c.start_date <= today && today <= c.end_date)
 
   const value = (outletId: string) => (range === 'today' ? soldOn(reports, outletId, today) : soldInRange(reports, outletId, from, today))
 
@@ -46,6 +51,17 @@ export function TeamPage() {
           ))}
         </div>
       </div>
+
+      {activeLomba.map((c) => (
+        <div key={c.id} className="rounded-2xl border border-brand-accent/30 bg-brand-accent-tint p-4">
+          <div className="flex items-center gap-2 text-brand-accent">
+            <Icon name="trophy" size={16} />
+            <span className="text-xs font-bold uppercase tracking-wide">Lomba berlangsung</span>
+          </div>
+          <p className="mt-1 font-bold text-brand-ink">{c.title}</p>
+          <p className="text-xs text-brand-ink/70">Sampai {shortDate(c.end_date)} · ayo kejar target tim kamu!</p>
+        </div>
+      ))}
 
       {standings.map((s, i) => {
         const mine = myOutlet?.team_id === s.team.id

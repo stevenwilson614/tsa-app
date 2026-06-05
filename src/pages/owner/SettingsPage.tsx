@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useData } from '../../context/DataContext'
+import type { Profile } from '../../lib/types'
 import { Icon } from '../../components/Icon'
 import { Modal, Spinner } from '../../components/ui'
 
@@ -21,6 +22,7 @@ export function SettingsPage() {
   const [addingWorker, setAddingWorker] = useState(false)
   const [workerErr, setWorkerErr] = useState('')
   const [newCode, setNewCode] = useState<{ name: string; code: string } | null>(null)
+  const [selected, setSelected] = useState<Profile | null>(null)
 
   if (loading) return <Spinner />
 
@@ -129,13 +131,21 @@ export function SettingsPage() {
           {workers.map((w) => {
             const o = outlets.find((x) => x.id === w.outlet_id)
             return (
-              <div key={w.id} className="card flex items-center gap-3 p-4">
+              <button
+                key={w.id}
+                onClick={() => setSelected(w)}
+                className="card flex w-full items-center gap-3 p-4 text-left transition hover:border-brand-primary"
+              >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-bg text-brand-muted"><Icon name="users" size={18} /></span>
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-brand-ink">{w.display_name}</p>
                   <p className="text-xs text-brand-muted">{o?.name ?? 'Tanpa outlet'}</p>
                 </div>
-              </div>
+                {w.access_code && (
+                  <span className="tnum rounded-lg bg-brand-bg px-2.5 py-1 text-sm font-bold tracking-widest text-brand-muted">••••</span>
+                )}
+                <Icon name="chevronRight" size={18} className="text-brand-muted" />
+              </button>
             )
           })}
         </div>
@@ -172,6 +182,73 @@ export function SettingsPage() {
           </div>
         )}
       </Modal>
+
+      <WorkerModal worker={selected} onClose={() => setSelected(null)} onSaved={refresh} />
     </div>
+  )
+}
+
+function WorkerModal({ worker, onClose, onSaved }: {
+  worker: Profile | null
+  onClose: () => void
+  onSaved: () => Promise<void>
+}) {
+  const { outlets } = useData()
+  const [outletId, setOutletId] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  // Re-seed the outlet selector each time a different worker is opened.
+  const key = worker?.id ?? ''
+  const [seededKey, setSeededKey] = useState('')
+  if (worker && key !== seededKey) {
+    setSeededKey(key)
+    setOutletId(worker.outlet_id ?? '')
+    setErr(''); setSaved(false)
+  }
+
+  if (!worker) return null
+  const dirty = outletId !== (worker.outlet_id ?? '')
+
+  async function move() {
+    if (!worker || !outletId) return
+    setBusy(true); setErr(''); setSaved(false)
+    const { error } = await supabase.rpc('admin_update_worker', { p_worker_id: worker.id, p_outlet_id: outletId })
+    setBusy(false)
+    if (error) { setErr(error.message); return }
+    setSaved(true)
+    await onSaved()
+  }
+
+  return (
+    <Modal open={!!worker} onClose={onClose} title={worker.display_name}>
+      <div className="space-y-5">
+        <div className="rounded-2xl bg-brand-bg p-4 text-center">
+          <p className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand-muted">
+            <Icon name="key" size={14} /> Kode masuk
+          </p>
+          {worker.access_code
+            ? <p className="tnum mt-1 text-4xl font-extrabold tracking-[0.3em] text-brand-primary">{worker.access_code}</p>
+            : <p className="mt-2 text-sm text-brand-muted">Kode tidak tersedia. Jalankan migrasi 0002 untuk menyimpan kode pekerja.</p>}
+          <p className="mt-2 text-xs text-brand-muted">Pekerja masuk lewat <b className="text-brand-ink">Pekerja → “Punya kode pribadi?”</b></p>
+        </div>
+
+        <label className="block">
+          <span className="label">Pindahkan ke outlet</span>
+          <select value={outletId} onChange={(e) => { setOutletId(e.target.value); setSaved(false) }} className="input">
+            <option value="">Pilih outlet…</option>
+            {outlets.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+          </select>
+        </label>
+
+        {err && <p className="text-sm font-medium text-brand-primary">{err}</p>}
+        {saved && !dirty && <p className="flex items-center gap-1.5 text-sm font-medium text-brand-success"><Icon name="check" size={16} /> Lokasi diperbarui.</p>}
+
+        <button onClick={move} disabled={busy || !outletId || !dirty} className="btn-primary w-full">
+          <Icon name="store" size={16} /> {busy ? 'Menyimpan…' : 'Simpan lokasi'}
+        </button>
+      </div>
+    </Modal>
   )
 }

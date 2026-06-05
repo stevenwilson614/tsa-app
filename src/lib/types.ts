@@ -22,6 +22,7 @@ export interface Profile {
   outlet_id: string | null
   role: Role
   display_name: string
+  access_code: string | null
   created_at: string
 }
 
@@ -65,6 +66,16 @@ export interface LmsCompletion {
   user_id: string
   progress: number
   completed_at: string | null
+}
+
+export interface Competition {
+  id: string
+  title: string
+  start_date: string // YYYY-MM-DD
+  end_date: string // YYYY-MM-DD
+  active: boolean
+  created_by: string | null
+  created_at: string
 }
 
 // Joined view rows

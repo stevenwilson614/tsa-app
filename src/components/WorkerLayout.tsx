@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useData } from '../context/DataContext'
 import { Logo } from './Logo'
 import { Icon, type IconName } from './Icon'
 
@@ -12,6 +13,9 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 
 export function WorkerLayout() {
   const { profile, logout } = useAuth()
+  const { timMode } = useData()
+  // The team/lomba tab only shows when the owner has switched on Mode Tim.
+  const tabs = timMode ? TABS : TABS.filter((t) => t.to !== '/tim')
   return (
     <div className="mx-auto flex min-h-[100svh] max-w-md flex-col bg-brand-bg">
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-brand-border bg-brand-surface/90 px-4 py-3 backdrop-blur">
@@ -30,7 +34,7 @@ export function WorkerLayout() {
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t border-brand-border bg-brand-surface px-2 pb-[env(safe-area-inset-bottom)] shadow-nav">
         <div className="flex items-stretch justify-around">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <NavLink
               key={t.to}
               to={t.to}

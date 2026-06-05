@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
-import type { Announcement, LmsCompletion, LmsItem, Outlet, Profile, Report, Team } from '../lib/types'
+import type { Announcement, Competition, LmsCompletion, LmsItem, Outlet, Profile, Report, Team } from '../lib/types'
 
 interface DataState {
   teams: Team[]
@@ -11,6 +11,9 @@ interface DataState {
   announcements: Announcement[]
   lmsItems: LmsItem[]
   lmsCompletions: LmsCompletion[]
+  competitions: Competition[]
+  /** Owner-controlled flag that gates the team/lomba feature for workers. */
+  timMode: boolean
   loading: boolean
   refresh: () => Promise<void>
 }
@@ -26,11 +29,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [lmsItems, setLmsItems] = useState<LmsItem[]>([])
   const [lmsCompletions, setLmsCompletions] = useState<LmsCompletion[]>([])
+  const [competitions, setCompetitions] = useState<Competition[]>([])
+  const [timMode, setTimMode] = useState(false)
   const [loading, setLoading] = useState(true)
 
   const refresh = useCallback(async () => {
     if (!session) return
-    const [t, o, p, r, a, li, lc] = await Promise.all([
+    // `competitions` / `app_settings` live in migration 0002 — if it hasn't been
+    // applied yet those queries just error out and we fall back to safe defaults.
+    const [t, o, p, r, a, li, lc, comp, setting] = await Promise.all([
       supabase.from('teams').select('*').order('name'),
       supabase.from('outlets').select('*').order('name'),
       supabase.from('profiles').select('*'),
@@ -38,6 +45,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       supabase.from('announcements').select('*').order('created_at', { ascending: false }),
       supabase.from('lms_items').select('*').order('created_at', { ascending: false }),
       supabase.from('lms_completions').select('*'),
+      supabase.from('competitions').select('*').order('start_date', { ascending: false }),
+      supabase.from('app_settings').select('value').eq('key', 'tim_mode').maybeSingle(),
     ])
     setTeams((t.data as Team[]) ?? [])
     setOutlets((o.data as Outlet[]) ?? [])
@@ -46,6 +55,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     setAnnouncements((a.data as Announcement[]) ?? [])
     setLmsItems((li.data as LmsItem[]) ?? [])
     setLmsCompletions((lc.data as LmsCompletion[]) ?? [])
+    setCompetitions((comp.data as Competition[]) ?? [])
+    setTimMode((setting.data?.value as boolean | undefined) === true)
     setLoading(false)
   }, [session])
 
@@ -63,6 +74,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'lms_items' }, () => refresh())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'lms_completions' }, () => refresh())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'outlets' }, () => refresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'competitions' }, () => refresh())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, () => refresh())
       .subscribe()
     return () => {
       supabase.removeChannel(channel)
@@ -70,7 +83,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [session, refresh])
 
   const value: DataState = {
-    teams, outlets, profiles, reports, announcements, lmsItems, lmsCompletions, loading, refresh,
+    teams, outlets, profiles, reports, announcements, lmsItems, lmsCompletions,
+    competitions, timMode, loading, refresh,
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
